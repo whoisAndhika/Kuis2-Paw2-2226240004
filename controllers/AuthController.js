@@ -110,27 +110,31 @@ exports.me = async (req, res, next) => {
 };
 
 exports.ensureDefaultUsers = async () => {
-  const existingAdmin = await User.findOne({ username: 'admin' });
-  if (!existingAdmin) {
-    const adminPassword = await bcrypt.hash('admin123', 10);
-    await User.create({
-      namaLengkap: 'Ahmad Andhika Pratama',
-      username: 'admin',
-      email: 'admin@perpustakaan.local',
-      password: adminPassword,
-      role: 'admin',
-    });
-  }
+  try {
+    const existingAdmin = await User.findOne({ username: 'admin' });
+    if (!existingAdmin) {
+      const adminPassword = await bcrypt.hash('admin123', 10);
+      await User.create({
+        namaLengkap: 'Ahmad Andhika Pratama',
+        username: 'admin',
+        email: 'admin@perpustakaan.local',
+        password: adminPassword,
+        role: 'admin',
+      });
+    }
 
-  const existingUser = await User.findOne({ username: 'user' });
-  if (!existingUser) {
-    const userPassword = await bcrypt.hash('user123', 10);
-    await User.create({
-      namaLengkap: 'Anggota Perpustakaan',
-      username: 'user',
-      email: 'user@perpustakaan.local',
-      password: userPassword,
-      role: 'user',
-    });
+    const existingUser = await User.findOne({ username: 'user' });
+    if (!existingUser) {
+      const userPassword = await bcrypt.hash('user123', 10);
+      await User.create({
+        namaLengkap: 'Anggota Perpustakaan',
+        username: 'user',
+        email: 'user@perpustakaan.local',
+        password: userPassword,
+        role: 'user',
+      });
+    }
+  } catch (err) {
+    if (err.code !== 11000) throw err;
   }
 };

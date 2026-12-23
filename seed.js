@@ -144,20 +144,40 @@ function buildSeedBuku(kategoriMap) {
 }
 
 async function ensureDefaultCatalog() {
-  const [katCount, bukuCount] = await Promise.all([
-    Kategori.countDocuments(),
-    Buku.countDocuments(),
-  ]);
-  if (katCount > 0 || bukuCount > 0) return;
+  const bukuCount = await Buku.countDocuments();
+  if (bukuCount > 0) return;
 
-  const createdKategori = await Kategori.insertMany(seedKategori);
+  await Kategori.bulkWrite(
+    seedKategori.map((item) => ({
+      updateOne: {
+        filter: { kode: item.kode },
+        update: { $setOnInsert: item },
+        upsert: true,
+      },
+    })),
+    { ordered: false }
+  );
+
+  const allKategori = await Kategori.find({
+    kode: { $in: seedKategori.map((k) => k.kode) },
+  });
   const kategoriMap = {};
-  for (const kat of createdKategori) {
+  for (const kat of allKategori) {
     kategoriMap[kat.kode] = kat._id;
   }
+
   const seedBuku = buildSeedBuku(kategoriMap);
-  await Buku.insertMany(seedBuku);
-  console.log(`+ Auto-seed awal: ${createdKategori.length} kategori & ${seedBuku.length} buku`);
+  await Buku.bulkWrite(
+    seedBuku.map((item) => ({
+      updateOne: {
+        filter: { isbn: item.isbn },
+        update: { $setOnInsert: item },
+        upsert: true,
+      },
+    })),
+    { ordered: false }
+  );
+  console.log(`+ Auto-seed awal selesai: ${allKategori.length} kategori & ${seedBuku.length} buku`);
 }
 
 async function runSeed() {
