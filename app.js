@@ -19,9 +19,18 @@ const PORT = process.env.PORT || 3000;
 // ---------- Middleware global ----------
 app.use(logger);
 
-// CORS: hanya mengizinkan origin dari process.env.CORS_ORIGIN
+// CORS: mengizinkan origin dari process.env.CORS_ORIGIN (otomatis hapus trailing slash)
+const rawCorsOrigin = process.env.CORS_ORIGIN || '*';
+const corsOrigin =
+  rawCorsOrigin === '*'
+    ? '*'
+    : rawCorsOrigin
+        .split(',')
+        .map((o) => o.trim().replace(/\/+$/, ''))
+        .filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN,
+  origin: corsOrigin,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
