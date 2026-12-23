@@ -37,6 +37,48 @@ app.use(cors({
 
 app.use(express.json());
 
+// Jika dipanggil lewat /api/* (proxy atau Vercel), hapus prefix /api
+app.use((req, _res, next) => {
+  if (req.url === '/api') {
+    req.url = '/';
+  } else if (req.url.startsWith('/api/')) {
+    req.url = req.url.slice(4);
+  }
+  next();
+});
+
+let dbConnectPromise = null;
+
+async function connectDatabase() {
+  if (mongoose.connection.readyState === 1) return;
+  const MONGODB_URI = process.env.MONGODB_URI;
+  if (!MONGODB_URI) {
+    throw new Error('MONGODB_URI tidak ditemukan di environment variables.');
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose
+      .connect(MONGODB_URI)
+      .then(async () => {
+        console.log('Terhubung ke MongoDB');
+        await ensureDefaultUsers();
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        throw err;
+      });
+  }
+  await dbConnectPromise;
+}
+
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDatabase();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ---------- Route dasar ----------
 app.get('/', (req, res) => {
   res.json({
@@ -73,23 +115,15 @@ app.get('/error-uji', () => {
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-// Koneksi ke MongoDB dengan process.env.MONGODB_URI
-const MONGODB_URI = process.env.MONGODB_URI;
-if (!MONGODB_URI) {
-  console.error('MONGODB_URI tidak ditemukan di .env! Silakan isi MONGODB_URI terlebih dahulu.');
-  process.exit(1);
+if (require.main === module) {
+  connectDatabase()
+    .then(() => {
+      app.listen(PORT, () => console.log(`Server berjalan di http://localhost:${PORT}`));
+    })
+    .catch((err) => {
+      console.error('Gagal terhubung:', err.message);
+      process.exit(1);
+    });
 }
-
-mongoose
-  .connect(MONGODB_URI)
-  .then(async () => {
-    console.log('Terhubung ke MongoDB');
-    await ensureDefaultUsers();
-    app.listen(PORT, () => console.log(`Server berjalan di http://localhost:${PORT}`));
-  })
-  .catch((err) => {
-    console.error('Gagal terhubung:', err.message);
-    process.exit(1);
-  });
 
 module.exports = app;
