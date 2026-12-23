@@ -261,8 +261,7 @@ export default function HomePage() {
 
       {error && (
         <div className="alert alert-error" role="alert">
-          <strong>Koneksi API bermasalah:</strong> {error}. Pastikan backend berjalan di{' '}
-          <code>{import.meta.env.VITE_API_TARGET || 'http://localhost:3000'}</code>.
+          <strong>Koneksi API bermasalah:</strong> {error}.
         </div>
       )}
 

@@ -53,18 +53,22 @@ async function connectDatabase() {
   if (mongoose.connection.readyState === 1) return;
   const MONGODB_URI = process.env.MONGODB_URI;
   if (!MONGODB_URI) {
-    throw new Error('MONGODB_URI tidak ditemukan di environment variables.');
+    const err = new Error('MONGODB_URI belum diisi di Environment Variables Vercel.');
+    err.status = 503;
+    throw err;
   }
   if (!dbConnectPromise) {
     dbConnectPromise = mongoose
-      .connect(MONGODB_URI)
+      .connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000 })
       .then(async () => {
         console.log('Terhubung ke MongoDB');
         await ensureDefaultUsers();
       })
       .catch((err) => {
         dbConnectPromise = null;
-        throw err;
+        const dbErr = new Error(`Gagal terhubung ke MongoDB: ${err.message}`);
+        dbErr.status = 503;
+        throw dbErr;
       });
   }
   await dbConnectPromise;
