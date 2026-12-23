@@ -5,10 +5,6 @@ const Buku = require('./models/BukuModels');
 const { ensureDefaultUsers } = require('./controllers/AuthController');
 
 const MONGODB_URI = process.env.MONGODB_URI;
-if (!MONGODB_URI) {
-  console.error('MONGODB_URI tidak ditemukan di .env!');
-  process.exit(1);
-}
 
 const seedKategori = [
   { kode: 'FIK', nama: 'Fiksi' },
@@ -147,7 +143,28 @@ function buildSeedBuku(kategoriMap) {
   ];
 }
 
+async function ensureDefaultCatalog() {
+  const [katCount, bukuCount] = await Promise.all([
+    Kategori.countDocuments(),
+    Buku.countDocuments(),
+  ]);
+  if (katCount > 0 || bukuCount > 0) return;
+
+  const createdKategori = await Kategori.insertMany(seedKategori);
+  const kategoriMap = {};
+  for (const kat of createdKategori) {
+    kategoriMap[kat.kode] = kat._id;
+  }
+  const seedBuku = buildSeedBuku(kategoriMap);
+  await Buku.insertMany(seedBuku);
+  console.log(`+ Auto-seed awal: ${createdKategori.length} kategori & ${seedBuku.length} buku`);
+}
+
 async function runSeed() {
+  if (!MONGODB_URI) {
+    console.error('MONGODB_URI tidak ditemukan di .env!');
+    process.exit(1);
+  }
   try {
     await mongoose.connect(MONGODB_URI);
     console.log('Terhubung ke MongoDB untuk seeding...');
@@ -190,4 +207,12 @@ async function runSeed() {
   }
 }
 
-runSeed();
+if (require.main === module) {
+  runSeed();
+}
+
+module.exports = {
+  seedKategori,
+  buildSeedBuku,
+  ensureDefaultCatalog,
+};

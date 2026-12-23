@@ -12,6 +12,7 @@ const kategoriRoutes = require('./routes/KategoriRoutes');
 const authRoutes = require('./routes/AuthRoutes');
 const peminjamanRoutes = require('./routes/PeminjamanRoutes');
 const { ensureDefaultUsers } = require('./controllers/AuthController');
+const { ensureDefaultCatalog } = require('./seed');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -63,6 +64,7 @@ async function connectDatabase() {
       .then(async () => {
         console.log('Terhubung ke MongoDB');
         await ensureDefaultUsers();
+        await ensureDefaultCatalog();
       })
       .catch((err) => {
         dbConnectPromise = null;
