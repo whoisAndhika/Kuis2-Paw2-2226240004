@@ -1,0 +1,28 @@
+{
+  "name": "uts-paw2-2226240004-perpustakaan",
+  "version": "1.0.0",
+  "description": "UTS PAW2 - Topik 01. Perpustakaan (Ahmad Andhika Pratama - 2226240004)",
+  "main": "app.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "frontend": "node dev-all.js --frontend-only",
+    "all": "node dev-all.js",
+    "dev:all": "node dev-all.js",
+    "seed": "node seed.js"
+  },
+  "author": "Ahmad Andhika Pratama (2226240004)",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.0",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.1.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
